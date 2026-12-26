@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -33,6 +34,7 @@ public final class HerzenPvP implements ModInitializer {
     private static final Map<UUID, Long> COMBAT_UNTIL = new HashMap<>();
     private static final Map<UUID, List<ItemStack>> PENDING_INVENTORIES = new HashMap<>();
     private static Config config = new Config();
+    private static MinecraftServer SERVER;
     private static Path configPath;
     private static Path playerDataPath;
 
@@ -49,8 +51,8 @@ public final class HerzenPvP implements ModInitializer {
     }
 
     @Override public void onInitialize() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> load(server.getRunDirectory().resolve("config")));
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> save());
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> { SERVER = server; load(server.getRunDirectory().resolve("config")); });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> { save(); SERVER = null; });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (!world.isClient() && player instanceof ServerPlayerEntity attacker
@@ -198,7 +200,7 @@ public final class HerzenPvP implements ModInitializer {
     private static void applyZeroHeartBehavior(ServerPlayerEntity player) {
         switch (config.zeroHeartBehavior.toUpperCase(Locale.ROOT)) {
             case "BAN" -> {
-                ((net.minecraft.server.world.ServerWorld) player.getWorld()).getServer().getPlayerManager().getUserBanList().add(
+                if (SERVER != null) SERVER.getPlayerManager().getUserBanList().add(
                     new net.minecraft.server.BannedPlayerEntry(new net.minecraft.server.PlayerConfigEntry(player.getGameProfile())));
                 player.networkHandler.disconnect(Text.literal("Du hast keine Herzen mehr."));
             }
