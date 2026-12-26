@@ -198,7 +198,7 @@ public final class HerzenPvP implements ModInitializer {
     private static void applyZeroHeartBehavior(ServerPlayerEntity player) {
         switch (config.zeroHeartBehavior.toUpperCase(Locale.ROOT)) {
             case "BAN" -> {
-                player.getServerWorld().getServer().getPlayerManager().getUserBanList().add(
+                ((net.minecraft.server.world.ServerWorld) player.getWorld()).getServer().getPlayerManager().getUserBanList().add(
                     new net.minecraft.server.BannedPlayerEntry(new net.minecraft.server.PlayerConfigEntry(player.getGameProfile())));
                 player.networkHandler.disconnect(Text.literal("Du hast keine Herzen mehr."));
             }
