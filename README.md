@@ -1,4 +1,4 @@
-# Herzen PvP
+i# Herzen PvP
 
 Fabric mod for Minecraft **1.21.11** (Java 21).
 
@@ -17,4 +17,5 @@ On first start, the mod creates `config/herzenpvp.json`. Player heart counts are
 - `/herzen reset <player>`
 
 Requires permission level 2.
-##workimprogrres
+
+##Workimprogrres
