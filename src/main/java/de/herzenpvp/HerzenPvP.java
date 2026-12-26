@@ -65,15 +65,23 @@ public final class HerzenPvP implements ModInitializer {
             long now = System.currentTimeMillis();
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 Long until = COMBAT_UNTIL.get(player.getUuid());
-                if (until == null) continue;
-                if (until <= now) {
+                String status = "§c♥ " + hearts(player);
+                if (until != null && until <= now) {
                     COMBAT_UNTIL.remove(player.getUuid());
                     player.sendMessage(Text.literal("§aKampf beendet"), true);
-                } else {
-                    long seconds = (until - now + 999) / 1000;
-                    player.sendMessage(Text.literal("§c⚔ Kampf: §f" + (seconds / 60) + ":" + String.format(Locale.ROOT, "%02d", seconds % 60)), true);
+                    until = null;
                 }
+                if (until != null) {
+                    long seconds = (until - now + 999) / 1000;
+                    status += "  §c⚔ " + (seconds / 60) + ":" + String.format(Locale.ROOT, "%02d", seconds % 60);
+                }
+                player.sendMessage(Text.literal(status), true);
             }
+        });
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayerEntity player = handler.player;
+            if (hearts(player) <= 0) applyZeroHeartBehavior(player);
         });
 
         ServerLivingEntityEvents.ALLOW_DEATH.register((LivingEntity entity, DamageSource source, float amount) -> {
