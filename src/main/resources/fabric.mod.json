@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "herzenpvp",
+  "version": "${version}",
+  "name": "Herzen PvP",
+  "description": "Heart-based PvP survival with combat tagging and configurable elimination.",
+  "authors": ["HerzenPvP"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["de.herzenpvp.HerzenPvP"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
