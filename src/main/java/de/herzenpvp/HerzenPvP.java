@@ -122,7 +122,7 @@ public final class HerzenPvP implements ModInitializer {
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-            dispatcher.register(literal("herzen").requires(source -> source.hasPermissionLevel(2))
+            dispatcher.register(literal("herzen").requires(source -> source.getPermissions().hasPermission(new net.minecraft.command.permission.Permission.Level(net.minecraft.command.permission.PermissionLevel.GAMEMASTERS)))
                 .then(literal("get").then(argument("spieler", net.minecraft.command.argument.EntityArgumentType.player())
                     .executes(ctx -> {
                         ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "spieler");
@@ -198,8 +198,8 @@ public final class HerzenPvP implements ModInitializer {
     private static void applyZeroHeartBehavior(ServerPlayerEntity player) {
         switch (config.zeroHeartBehavior.toUpperCase(Locale.ROOT)) {
             case "BAN" -> {
-                player.getServer().getPlayerManager().getUserBanList().add(
-                    new net.minecraft.server.BannedPlayerEntry(player.getGameProfile()));
+                player.getServerWorld().getServer().getPlayerManager().getUserBanList().add(
+                    new net.minecraft.server.BannedPlayerEntry(new net.minecraft.server.PlayerConfigEntry(player.getGameProfile())));
                 player.networkHandler.disconnect(Text.literal("Du hast keine Herzen mehr."));
             }
             case "REVIVE" -> {
